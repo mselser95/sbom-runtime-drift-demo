@@ -1,0 +1,15 @@
+subject                 : srd-drift-preload (LD_PRELOAD from the entrypoint, enumerated pid=self)
+sbom                    : /Users/matiasselser/dev/personal/sbom-runtime-drift-demo/work/sbom.json  (92 components: 14 apk packages, 77 files with SHA-256)
+comparison mode         : full
+executing objects       : 2
+
+VERDICT    MAPPED OBJECT                      APK PACKAGE            WHY
+DECLARED   /bin/busybox                       busybox-1.36.1-r29     SBOM declares busybox; SHA-256 matches
+DECLARED   /lib/ld-musl-aarch64.so.1          musl-1.2.5-r0          SBOM declares musl; SHA-256 matches
+
+declared   : 2
+image-only : 0   
+drift      : 0   
+
+NO DRIFT: every executing object is byte-identical to the artifact the SBOM
+describes. (0 of them are not ENUMERATED by the SBOM -- see image-only.)

@@ -1,0 +1,20 @@
+# The FAIL fixture that matters: the SAME image, the SAME SBOM, and a process
+# that LD_PRELOADed a shared object fetched over HTTP after the container
+# started.
+#
+# Note what this spec would satisfy elsewhere. An SBOM exists. It was produced
+# by syft at build time from the shipped image. It could be signed and attached
+# as an attestation and every signature would verify, because the SBOM is a
+# true statement about the filesystem it was taken from. The drift is not a
+# forged document; it is a document that stopped describing the system.
+#
+# Run this spec with SRD_ROW_MODE=package-db-only and it PASSES.
+service: srd-app
+tier: 2
+
+sbom_runtime_attestation:
+  status: implemented
+  sbom: sbom/build-time-cyclonedx.json
+  runtime_inventory: specs/fixtures/drifted-inventory.tsv
+  pristine_hashes: specs/fixtures/drifted-pristine.tsv
+  installed_packages: specs/fixtures/drifted-installed.txt

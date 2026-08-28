@@ -1,0 +1,17 @@
+# The empty-input FAIL. The enumeration ran, produced ZERO rows, and reported
+# no findings. Zero findings and zero inputs must be different exit codes, or
+# the gate returns its best result for the case where it did the least work
+# (_shared/preamble.md 4b, "A check that checked NOTHING must FAIL").
+#
+# This is not a hypothetical shape. A runtime enumerator that reads
+# /proc/<pid>/maps for a pid that has already exited, or inside a container
+# whose workload never started, produces exactly this file.
+service: srd-app
+tier: 2
+
+sbom_runtime_attestation:
+  status: implemented
+  sbom: sbom/build-time-cyclonedx.json
+  runtime_inventory: specs/fixtures/empty-inventory.tsv
+  pristine_hashes: specs/fixtures/clean-pristine.tsv
+  installed_packages: specs/fixtures/clean-installed.txt

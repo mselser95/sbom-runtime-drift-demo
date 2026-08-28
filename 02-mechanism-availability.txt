@@ -1,0 +1,30 @@
+download-at-start (wget from srd-fileserver)  : yes   (70864 bytes retrieved)
+LD_PRELOAD injection into a musl process     : yes
+runtime package install, prefetched .apk     : yes   (apk fetch exit 0)
+runtime package install, mechanism selected  : local-apk-files
+
+hash the MAPPED INODE, default capabilities  : OPEN_FAIL: Operation not permitted
+hash the MAPPED INODE, --cap-add SYS_ADMIN   : OPEN_OK
+
+  That pair is the honest gap in this demo, measured rather than papered
+  over. The question 'what bytes is this process executing' is answered
+  exactly by /proc/<pid>/map_files/<range>, which is a link to the mapped
+  inode -- and OPENING one needs CAP_SYS_ADMIN. Giving a workload
+  CAP_SYS_ADMIN so a drift detector can read it is a worse posture than
+  the drift it would find, so this demo does not.
+
+  What it uses instead, and what needs no capability at all: the map_files
+  symlink TARGET (readable; it carries a '(deleted)' suffix when the inode
+  has been unlinked) and the inode number in /proc/<pid>/maps field 5,
+  compared against stat() of the path. Those two say whether the file at
+  the path is still the file the process mapped. When it is not, the
+  checker REFUSES to compare hashes rather than reporting the path's bytes
+  as the process's -- which is a false positive it produced before these
+  columns existed. See README, 'what this cost to learn'.
+
+not attempted, and why:
+  ptrace/process injection  -- needs CAP_SYS_PTRACE; a container that has
+                               it is a different demo, about capabilities
+  a hand-rolled memory scan -- reading /proc/<pid>/mem has the same
+                               capability problem and a worse false-
+                               positive story than the inode check

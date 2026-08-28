@@ -1,0 +1,13 @@
+# The decayed-citation FAIL: the spec names a runtime inventory that no longer
+# exists -- renamed, deleted, or never produced by a pipeline that claims to
+# produce it. A gate that cannot tell a live citation from a dead one certifies
+# whatever the spec says.
+service: srd-app
+tier: 2
+
+sbom_runtime_attestation:
+  status: implemented
+  sbom: sbom/build-time-cyclonedx.json
+  runtime_inventory: specs/fixtures/inventory-from-the-old-pipeline.tsv
+  pristine_hashes: specs/fixtures/clean-pristine.tsv
+  installed_packages: specs/fixtures/clean-installed.txt

@@ -1,0 +1,25 @@
+# The FAIL fixture that needs the HASH. Everything a cheaper check looks at is
+# correct here:
+#
+#   * the executing object's PATH is /usr/lib/engines-3/capi.so, which IS in the
+#     image and IS a CycloneDX `file` component;
+#   * apk still says libcrypto3 owns it, and the package database is untouched;
+#   * `wget -O` truncated the file in place, so the INODE never changed and
+#     nothing is unlinked -- the mapping and the path still agree.
+#
+# Only the SHA-256 disagrees. Run this spec with SRD_ROW_MODE=path-only and it
+# PASSES; that pair is what proves the byte comparison is doing work rather than
+# riding along behind "the path is not in the image at all", which is what
+# catches every other drift case in this repo.
+#
+# This spec exists because mutating the checker showed the hash predicate
+# catching nothing. It was not in the original design.
+service: srd-app
+tier: 2
+
+sbom_runtime_attestation:
+  status: implemented
+  sbom: sbom/build-time-cyclonedx.json
+  runtime_inventory: specs/fixtures/masquerade-inventory.tsv
+  pristine_hashes: specs/fixtures/masquerade-pristine.tsv
+  installed_packages: specs/fixtures/masquerade-installed.txt

@@ -1,0 +1,14 @@
+# The NA fixture. `NA` is the verdict that gets abused, so the row requires a
+# human-written reason and renders exit 2 -- distinct from PASS -- so a decline
+# can never be counted as a proof.
+#
+# A legitimate decline: this component ships no container and no long-running
+# process. There is no address space to enumerate, so there is no runtime
+# attestation to produce. Only the human who ratifies this can tell it from a
+# convenient one.
+service: srd-schema-lint
+tier: 3
+
+sbom_runtime_attestation:
+  status: declined
+  decline: "ratified 2026-08-28 by mati@clc.solutions -- ships a source-only linter, no container image and no resident process; revisit if a service wrapper is added"

@@ -1,0 +1,16 @@
+subject                 : srd-clean (untouched image, PID 1)
+sbom                    : /Users/matiasselser/dev/personal/sbom-runtime-drift-demo/work/sbom.json  (92 components: 14 apk packages, 77 files with SHA-256)
+comparison mode         : full
+executing objects       : 3
+
+VERDICT    MAPPED OBJECT                      APK PACKAGE            WHY
+IMAGE-ONLY /usr/local/bin/srd-app             (no package)           byte-identical to the image; no SBOM component names it
+DECLARED   /lib/libz.so.1.3.1                 zlib-1.3.1-r1          SBOM declares zlib; SHA-256 matches
+DECLARED   /lib/ld-musl-aarch64.so.1          musl-1.2.5-r0          SBOM declares musl; SHA-256 matches
+
+declared   : 2
+image-only : 1   /usr/local/bin/srd-app
+drift      : 0   
+
+NO DRIFT: every executing object is byte-identical to the artifact the SBOM
+describes. (1 of them are not ENUMERATED by the SBOM -- see image-only.)

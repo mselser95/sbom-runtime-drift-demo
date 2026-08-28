@@ -1,0 +1,24 @@
+mechanism used            : local-apk-files   (apk add exit 0)
+
+subject                 : srd-drift-pkg (apk add into the live container, mechanism=local-apk-files)
+sbom packages           : 14
+installed packages      : 16
+installed-not-in-sbom   : 3   jq-1.7.1-r0, musl-1.2.5-r3, oniguruma-6.9.9-r0
+in-sbom-not-installed   : 1   musl-1.2.5-r0
+
+PACKAGE DRIFT DETECTED: 3 package(s) present that the SBOM does not declare.
+
+--- and the SAME container through the runtime-maps check:
+runtime-maps check exit   : 1
+executing objects       : 3
+
+VERDICT    MAPPED OBJECT                      APK PACKAGE            WHY
+IMAGE-ONLY /usr/local/bin/srd-app             (no package)           byte-identical to the image; no SBOM component names it
+DECLARED   /lib/libz.so.1.3.1                 zlib-1.3.1-r1          SBOM declares zlib; SHA-256 matches
+DRIFT      /lib/ld-musl-aarch64.so.1          musl-1.2.5-r3          UNLINKED -- executing inode 402666; the path now holds 1039059. The bytes running cannot be compared to any file, so nothing that scans the filesystem can see them
+
+declared   : 1
+image-only : 1   /usr/local/bin/srd-app
+drift      : 1   /lib/ld-musl-aarch64.so.1
+
+DRIFT DETECTED: 1 executing object(s) are not what the SBOM inventoried.

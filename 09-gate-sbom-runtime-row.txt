@@ -1,0 +1,82 @@
+fixtures captured from THIS run:
+  clean-inventory.tsv       3 executing objects from srd-clean
+  drifted-inventory.tsv     4 executing objects from srd-drift-preload
+  masquerade-inventory.tsv  4 executing objects from srd-drift-masquerade
+  empty-inventory.tsv       0 rows, on purpose
+
+--- specs/production.implemented.yaml
+  sbom                    : /Users/matiasselser/dev/personal/sbom-runtime-drift-demo/sbom/build-time-cyclonedx.json  (92 components: 14 apk packages, 77 files with SHA-256)
+  comparison mode         : full
+  executing objects       : 3
+  
+  VERDICT    MAPPED OBJECT                      APK PACKAGE            WHY
+  IMAGE-ONLY /usr/local/bin/srd-app             (no package)           byte-identical to the image; no SBOM component names it
+  DECLARED   /lib/libz.so.1.3.1                 zlib-1.3.1-r1          SBOM declares zlib; SHA-256 matches
+  DECLARED   /lib/ld-musl-aarch64.so.1          musl-1.2.5-r0          SBOM declares musl; SHA-256 matches
+  
+  declared   : 2
+  image-only : 1   /usr/local/bin/srd-app
+  drift      : 0   
+  
+  NO DRIFT: every executing object is byte-identical to the artifact the SBOM
+  describes. (1 of them are not ENUMERATED by the SBOM -- see image-only.)
+sbom-runtime: PASS  every executing object is byte-identical to the inventoried artifact
+exit 0
+
+--- specs/production.drifted.yaml
+  sbom                    : /Users/matiasselser/dev/personal/sbom-runtime-drift-demo/sbom/build-time-cyclonedx.json  (92 components: 14 apk packages, 77 files with SHA-256)
+  comparison mode         : full
+  executing objects       : 4
+  
+  VERDICT    MAPPED OBJECT                      APK PACKAGE            WHY
+  IMAGE-ONLY /usr/local/bin/srd-app             (no package)           byte-identical to the image; no SBOM component names it
+  DECLARED   /lib/libz.so.1.3.1                 zlib-1.3.1-r1          SBOM declares zlib; SHA-256 matches
+  DRIFT      /opt/srd-preload.so                (no package)           NOT IN THE IMAGE -- it did not exist when the SBOM was taken
+  DECLARED   /lib/ld-musl-aarch64.so.1          musl-1.2.5-r0          SBOM declares musl; SHA-256 matches
+  
+  declared   : 2
+  image-only : 1   /usr/local/bin/srd-app
+  drift      : 1   /opt/srd-preload.so
+  
+  DRIFT DETECTED: 1 executing object(s) are not what the SBOM inventoried.
+sbom-runtime: FAIL  runtime drift: an executing object is not what the SBOM inventoried
+exit 1
+
+--- specs/production.masquerade.yaml
+  sbom                    : /Users/matiasselser/dev/personal/sbom-runtime-drift-demo/sbom/build-time-cyclonedx.json  (92 components: 14 apk packages, 77 files with SHA-256)
+  comparison mode         : full
+  executing objects       : 4
+  
+  VERDICT    MAPPED OBJECT                      APK PACKAGE            WHY
+  IMAGE-ONLY /usr/local/bin/srd-app             (no package)           byte-identical to the image; no SBOM component names it
+  DRIFT      /usr/lib/engines-3/capi.so         libcrypto3-3.3.2-r0    SBOM names it with SHA-256 d791c7b05f66..., mapped bytes are 774def2f346a...
+  DECLARED   /lib/libz.so.1.3.1                 zlib-1.3.1-r1          SBOM declares zlib; SHA-256 matches
+  DECLARED   /lib/ld-musl-aarch64.so.1          musl-1.2.5-r0          SBOM declares musl; SHA-256 matches
+  
+  declared   : 2
+  image-only : 1   /usr/local/bin/srd-app
+  drift      : 1   /usr/lib/engines-3/capi.so
+  
+  DRIFT DETECTED: 1 executing object(s) are not what the SBOM inventoried.
+sbom-runtime: FAIL  runtime drift: an executing object is not what the SBOM inventoried
+exit 1
+
+--- specs/production.decayed.yaml
+sbom-runtime: FAIL  named runtime_inventory 'specs/fixtures/inventory-from-the-old-pipeline.tsv' does not exist
+exit 1
+
+--- specs/production.empty.yaml
+  sbom                    : /Users/matiasselser/dev/personal/sbom-runtime-drift-demo/sbom/build-time-cyclonedx.json  (92 components: 14 apk packages, 77 files with SHA-256)
+  comparison mode         : full
+  executing objects       : 0
+  
+  EMPTY: the runtime inventory has no rows, so nothing was compared.
+  A check that checked NOTHING must FAIL -- otherwise an enumeration that
+  silently produced no input is indistinguishable from a clean process.
+sbom-runtime: FAIL  the runtime inventory has ZERO rows -- nothing was compared
+exit 1
+
+--- specs/production.declined.yaml
+sbom-runtime: NA    ratified 2026-08-28 by mati@clc.solutions -- ships a source-only linter, no container image and no resident process; revisit if a service wrapper is added
+exit 2
+

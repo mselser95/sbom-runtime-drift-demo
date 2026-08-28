@@ -1,0 +1,8 @@
+image                    : srd-app:1.0.0
+image id                 : sha256:45649ae43b6bd402abb1ac061b6251516bbde7d2b160758379235e18cc2e6b3a
+sbom format              : CycloneDX 1.7 (json), produced by syft
+components               : 92
+  apk packages (library) : 14
+  files                  : 77   (of which 77 carry a SHA-256)
+components naming srd-plugin.so : 0
+components naming /usr/local/bin/srd-app : 0

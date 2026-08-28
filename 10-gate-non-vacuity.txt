@@ -1,0 +1,7 @@
+over the identical spec (specs/production.drifted.yaml), same SBOM, same container:
+  runtime check    (what is EXECUTING?)                : exit 1
+  package-DB check (what is INSTALLED?)                : exit 0
+
+over the identical spec (specs/production.masquerade.yaml):
+  runtime check    (path AND SHA-256)                  : exit 1
+  path-only check  (is the path in the SBOM at all?)   : exit 0

@@ -1,0 +1,21 @@
+subject                 : srd-drift-preload (LD_PRELOAD active) -- package-database check only
+sbom packages           : 14
+installed packages      : 14
+installed-not-in-sbom   : 0   
+in-sbom-not-installed   : 0   
+
+PASS: the package database agrees with the SBOM.
+      Note what this sentence does NOT say: nothing here looked at a single
+      running process. Any object loaded without apk's involvement is
+      invisible to this check by construction.
+
+the same four facts as a matrix -- exit codes, measured without a pipe:
+
+  container                          package-DB check         runtime-maps check
+  srd-drift-preload (LD_PRELOAD)     exit 0  PASS             exit 1  DRIFT
+  srd-drift-pkg (apk add at runtime) exit 1  DRIFT            exit 1  DRIFT (libc unlinked)
+
+  top-left is the finding: a check that PASSES while attacker-controlled
+  code is executing in the address space it just certified. jq -- the
+  package the operator actually installed -- appears in the left column
+  and in NEITHER runtime report, because nothing executes it.
