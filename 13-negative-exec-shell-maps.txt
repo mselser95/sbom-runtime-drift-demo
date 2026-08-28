@@ -1,3 +1,4 @@
+runtime-inventory: enumerated pid=15 exe=/bin/busybox in container
 subject                 : srd-drift-preload (LD_PRELOAD from the entrypoint, enumerated pid=self)
 sbom                    : /Users/matiasselser/dev/personal/sbom-runtime-drift-demo/work/sbom.json  (92 components: 14 apk packages, 77 files with SHA-256)
 comparison mode         : full

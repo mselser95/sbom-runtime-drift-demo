@@ -1,3 +1,4 @@
+runtime-inventory: enumerated pid=1 exe=/usr/local/bin/srd-app in container
 subject                 : srd-drift-masquerade (a DECLARED library overwritten in place, then loaded)
 sbom                    : /Users/matiasselser/dev/personal/sbom-runtime-drift-demo/work/sbom.json  (92 components: 14 apk packages, 77 files with SHA-256)
 comparison mode         : full

@@ -54,7 +54,10 @@ honest gap.** This property is a consequence of two specifications and one
 executive order, and it is cited as that:
 
 > **CycloneDX**, OWASP Foundation. *CycloneDX Bill of Materials Specification*,
-> v1.6 (ECMA-424, 1st edition, June 2024).
+> v1.6 standardised as **ECMA-424** (1st edition, June 2024). The SBOM this
+> demo emits reports `specVersion 1.7`, which is what the pinned syft produces;
+> nothing here depends on the version, only on the fact that `file` components
+> carry a SHA-256.
 > https://cyclonedx.org/specification/overview/ · https://ecma-international.org/publications-and-standards/standards/ecma-424/
 >
 > **SPDX**, Linux Foundation / ISO. *Systems Package Data Exchange (SPDX)
@@ -166,7 +169,7 @@ Values below are from the real run captured in the numbered evidence files.
 | 5/11 (a) | `DRIFT /tmp/srd-sideload.so — NOT IN THE IMAGE` | Side-load: the entrypoint `wget`s the object and `dlopen`s it. It is mapped executable and **exists nowhere in the image the SBOM describes**. |
 | 5/11 (a2) | `DRIFT /usr/lib/engines-3/capi.so — SBOM names it with SHA-256 d791c7b0…, mapped bytes are 774def2f…`, then `PATH-ONLY checker : exit 0` | Masquerade: the same object written **over a declared library**. `wget -O` truncates in place, so path, owning package, inode and package database are all still correct. **Only the SHA-256 moved** — and the path-only checker passes the identical inventory, which is what makes the hash predicate load-bearing rather than ornamental. |
 | 6/11 (b) | `srd-plugin: constructor executed in pid 1`, `docker inspect Config.Env : PATH=…` (nothing else), `what a docker exec sees : LD_PRELOAD=[]`, `DRIFT /opt/srd-preload.so` | `LD_PRELOAD` exported **by the entrypoint**, not by `docker run -e`. The object's constructor ran **before `main()`**; `docker inspect` shows nothing; a `docker exec` shell does not inherit it. The only place the fact exists is PID 1's address space. |
-| 7/11 (c) | `installed-not-in-sbom : 3 jq-1.7.1-r0, musl-1.2.5-r3, oniguruma-6.9.9-r0`; and `DRIFT /lib/ld-musl-aarch64.so.1 — UNLINKED: executing inode 402666; the path now holds 959067` | A package installed into the live container. The package check catches it. The runtime check also fails — **for a different object**: resolving `jq`'s dependencies replaced **libc under a live process**, leaving PID 1 executing an inode marked `(deleted)`. `jq` itself appears in *neither* runtime report, because nothing runs it: installed and loaded are different sets. |
+| 7/11 (c) | `installed-not-in-sbom : 3 jq-1.7.1-r0, musl-1.2.5-r3, oniguruma-6.9.9-r0`; and `DRIFT /lib/ld-musl-aarch64.so.1 — UNLINKED: executing inode 402666; the path now holds 1038739` | A package installed into the live container. The package check catches it. The runtime check also fails — **for a different object**: resolving `jq`'s dependencies replaced **libc under a live process**, leaving PID 1 executing an inode marked `(deleted)`. `jq` itself appears in *neither* runtime report, because nothing runs it: installed and loaded are different sets. |
 | 8/11 | `PASS: the package database agrees with the SBOM` on the LD_PRELOADed container, `exit 0` | **The finding.** The check nearly all "SBOM drift" tooling ships returns PASS while attacker-controlled code executes in the address space it just certified. It is not wrong about packages; it is being read as a statement about a process, and it never was one. |
 | 9/11 | `0` / `1` / `1` / `1` / `1` / `2` over six spec fixtures | The reference row separates a clean attestation from an undeclared executing object, from a declared path holding undeclared bytes, from a decayed citation, from an **inventory with zero rows**, from a ratified decline. |
 | 10/11 | `runtime 1 / package-DB 0` and `full 1 / path-only 0` | **Non-vacuity, by mutation, twice.** Same spec, same evidence, opposite verdicts: the check everyone already runs is green on the case the row exists to catch, and dropping the SHA-256 half lets the masquerade through. |
@@ -207,7 +210,7 @@ not carry it and the exec'd shell never sees it. Every object that shell maps is
 in the image and in the SBOM:
 
 ```
-runtime-inventory: enumerated pid=14 exe=/bin/busybox in container
+runtime-inventory: enumerated pid=15 exe=/bin/busybox in container
 DECLARED   /bin/busybox                 busybox-1.36.1-r29     SBOM declares busybox; SHA-256 matches
 DECLARED   /lib/ld-musl-aarch64.so.1    musl-1.2.5-r0          SBOM declares musl; SHA-256 matches
 drift      : 0
@@ -412,7 +415,7 @@ filename, since a run can only fail one way at a time.
 |---|---|
 | `01-build-time-sbom.txt` | The SBOM's counts, and the two things asserted absent from it |
 | `02-mechanism-availability.txt` | Which drift mechanisms are available here, and the `map_files`/`CAP_SYS_ADMIN` measurement in both directions |
-| `03-clean-match.txt` | The calibrated baseline: 3 executing objects, 0 drift |
+| `03-clean-match.txt` | The calibrated baseline: 3 executing objects, 0 drift. Every runtime evidence file leads with **which PID answered** |
 | `04-drift-sideload.txt` | Downloaded + `dlopen`ed at start |
 | `05-drift-masquerade.txt` | A declared library overwritten in place, then loaded |
 | `06-drift-ld-preload.txt` | `LD_PRELOAD` from the entrypoint |

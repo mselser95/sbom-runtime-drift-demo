@@ -114,11 +114,15 @@ snapshot() {
 # 0 when it FINDS the bad word -- the exact inversion the preamble names.
 runtime_check() { # runtime_check <prefix> <label> <outfile>; sets RC
   RC=0
+  # The evidence file LEADS with which process answered, so it is self-contained.
+  # A report about an address space that does not say whose address space it was
+  # is the exec-shell control's mistake, written down and filed.
+  cat "${WORK}/${1}-inventory.meta" > "$3"
   python3 "${HERE}/scripts/runtime-check.py" \
     --sbom "${WORK}/sbom.json" \
     --inventory "${WORK}/${1}-inventory.tsv" \
     --pristine "${WORK}/${1}-pristine.tsv" \
-    --label "$2" > "$3" 2>&1 || RC=$?
+    --label "$2" >> "$3" 2>&1 || RC=$?
 }
 # run_row <fixture-name>; prints the row's transcript, sets ROW_RC.
 # The spec path is built from a literal argument, and the exit is captured into
